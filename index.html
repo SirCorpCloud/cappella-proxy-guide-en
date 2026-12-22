@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cappella Proxy 25fps — User Guide</title>
+  <meta name="description" content="Cappella Proxy 25fps creates a PJPEG work file at 25 fps specifically for Cappella, which only works at 25 fps. Original duration is preserved; the output file always runs at 25 fps.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=DM+Sans:ital,wght@0,400;0,500;0,600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #171412;
+      --paper: #f3eee7;
+      --paper-2: #ebe4da;
+      --wine: #7a1f1a;
+      --wine-2: #a3322a;
+      --gold: #c8a46a;
+      --line: rgba(23,20,18,.12);
+      --muted: #5d5752;
+      --card: rgba(255,252,247,.72);
+      --shadow: 0 18px 50px rgba(23,20,18,.10);
+      --radius: 18px;
+      --max: 1180px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; height: auto; }
+    a { color: inherit; }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      mix-blend-mode: multiply;
+      z-index: 0;
+    }
+
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 40;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 28px;
+      transition: background .35s ease, box-shadow .35s ease, padding .35s ease;
+    }
+    .nav.scrolled {
+      background: rgba(243,238,231,.92);
+      backdrop-filter: blur(14px) saturate(120%);
+      box-shadow: 0 1px 0 rgba(23,20,18,.08);
+      padding: 14px 28px;
+    }
+    .nav-brand {
+      font-family: "Audiowide", sans-serif;
+      font-size: 18px;
+      letter-spacing: .08em;
+      color: #f6f1ea;
+      text-decoration: none;
+      transition: color .35s ease;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+    .nav.scrolled .nav-brand { color: var(--ink); }
+    .nav-links { display: flex; gap: 22px; align-items: center; }
+    .nav-links a {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: rgba(246,241,234,.78);
+      transition: color .25s ease;
+    }
+    .nav-links a:hover { color: #fff; }
+    .nav.scrolled .nav-links a { color: #6a6560; }
+    .nav.scrolled .nav-links a:hover { color: var(--wine); }
+    @media (max-width: 860px) { .nav-links { display: none; } }
+
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      padding: 140px 28px 72px;
+      background: #1a1412;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .hero-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 38%;
+      filter: saturate(.35) brightness(.72) contrast(1.05);
+      transform: scale(1.02);
+    }
+    .hero-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg,
+          rgba(20,15,13,.30) 0%,
+          rgba(20,15,13,.18) 28%,
+          rgba(20,15,13,.52) 62%,
+          rgba(20,15,13,.88) 100%),
+        linear-gradient(90deg, rgba(20,15,13,.62) 0%, rgba(20,15,13,.10) 55%, rgba(20,15,13,.30) 100%),
+        radial-gradient(ellipse 70% 60% at 50% 40%, rgba(122,31,26,.18), transparent 70%);
+    }
+    .hero-rings {
+      position: absolute;
+      right: -8vw;
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(58vw, 780px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid rgba(200,164,106,.16);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .hero-rings::before, .hero-rings::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(200,164,106,.13);
+    }
+    .hero-rings::before { inset: 12%; }
+    .hero-rings::after { inset: 24%; border-color: rgba(200,164,106,.10); }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      width: min(var(--max), 100%);
+      margin: 0 auto;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: rgba(246,241,234,.72);
+      margin-bottom: 26px;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 42px;
+      height: 1px;
+      background: var(--gold);
+      flex: 0 0 auto;
+    }
+    .hero h1 {
+      margin: 0;
+      font-family: "Audiowide", sans-serif;
+      font-size: clamp(52px, 8.2vw, 132px);
+      line-height: .95;
+      letter-spacing: .01em;
+      color: #f6f1ea;
+      text-wrap: balance;
+      max-width: 1100px;
+      text-shadow: 0 6px 36px rgba(0,0,0,.35);
+      text-transform: uppercase;
+    }
+    .hero h1 .line2 {
+      display: block;
+      margin-top: .12em;
+      color: #e9e1d6;
+      font-size: .72em;
+      letter-spacing: .04em;
+      -webkit-text-stroke: 0;
+    }
+    .hero-sub {
+      margin: 30px 0 0;
+      max-width: 760px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(20px, 2.4vw, 30px);
+      line-height: 1.45;
+      color: rgba(246,241,234,.84);
+      font-weight: 400;
+    }
+    .hero-meta {
+      margin-top: 38px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 28px;
+      align-items: center;
+    }
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: rgba(246,241,234,.66);
+    }
+    .meta-pill .dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex: 0 0 auto;
+    }
+    .hero-cta {
+      margin-top: 42px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      color: #f6f1ea;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(200,164,106,.55);
+      transition: gap .25s ease, border-color .25s ease;
+    }
+    .hero-cta:hover { gap: 20px; border-color: var(--gold); }
+    .hero-cta svg { width: 18px; height: 18px; }
+    .scroll-mark {
+      position: absolute;
+      right: 28px;
+      bottom: 28px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: rgba(246,241,234,.45);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+    }
+    .scroll-mark span {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, rgba(200,164,106,.7), transparent);
+      display: block;
+    }
+
+    .section {
+      position: relative;
+      z-index: 1;
+      padding: 96px 28px;
+    }
+    .section-paper { background: var(--paper); }
+    .section-warm { background: var(--paper-2); }
+    .section-dark { background: #1c1917; color: #f3eee7; }
+    .wrap { width: min(var(--max), 100%); margin: 0 auto; }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+      color: var(--wine);
+      margin-bottom: 20px;
+    }
+    .section-label::before {
+      content: "";
+      width: 34px;
+      height: 1px;
+      background: var(--wine);
+    }
+    .section-dark .section-label { color: #d9b07a; }
+    .section-dark .section-label::before { background: #d9b07a; }
+
+    h2 {
+      margin: 0 0 22px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(36px, 5.2vw, 68px);
+      line-height: 1.04;
+      letter-spacing: -.01em;
+      font-weight: 400;
+      max-width: 860px;
+    }
+    h2 em { font-style: italic; color: var(--wine); }
+    .section-dark h2 em { color: #d9b07a; }
+    .lead {
+      font-size: 18px;
+      line-height: 1.8;
+      color: #3f3a36;
+      max-width: 780px;
+      margin: 0 0 24px;
+    }
+    .section-dark .lead { color: rgba(243,238,231,.78); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+      gap: 56px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .two-col { grid-template-columns: 1fr; gap: 36px; }
+    }
+
+    .feature-list {
+      list-style: none;
+      padding: 0;
+      margin: 28px 0 0;
+      display: grid;
+      gap: 16px;
+    }
+    .feature-list li {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      font-size: 16px;
+      color: #3f3a36;
+    }
+    .feature-list .mark {
+      flex: 0 0 auto;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(122,31,26,.28);
+      color: var(--wine);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 2px;
+      background: rgba(122,31,26,.04);
+    }
+    .section-dark .feature-list li { color: rgba(243,238,231,.82); }
+    .section-dark .feature-list .mark {
+      border-color: rgba(217,176,122,.35);
+      color: #d9b07a;
+      background: rgba(217,176,122,.06);
+    }
+
+    .visual-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+    }
+    .visual-card img { width: 100%; border-radius: 4px; }
+    .visual-card figcaption {
+      padding: 14px 6px 4px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #6a6560;
+    }
+    .visual-card figcaption strong { color: var(--ink); font-weight: 600; }
+    .section-dark .visual-card {
+      background: rgba(255,255,255,.04);
+      border-color: rgba(255,255,255,.10);
+      box-shadow: 0 20px 60px rgba(0,0,0,.28);
+    }
+    .section-dark .visual-card figcaption { color: rgba(243,238,231,.62); }
+    .section-dark .visual-card figcaption strong { color: #f3eee7; }
+
+    .spec-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      margin-top: 42px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #fcfaf7;
+    }
+    @media (max-width: 900px) { .spec-strip { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 560px) { .spec-strip { grid-template-columns: 1fr; } }
+    .spec {
+      padding: 26px 24px;
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .spec:nth-child(4n) { border-right: 0; }
+    .spec-k {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: #7a7570;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .spec-v {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 26px;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .spec-v small {
+      font-family: "DM Sans", sans-serif;
+      font-size: 13px;
+      color: #6a6560;
+      font-weight: 500;
+    }
+
+    .table-wrap {
+      margin-top: 28px;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fcfaf7;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    th, td {
+      padding: 16px 18px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 15px;
+      line-height: 1.7;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: #6a6560;
+      background: #f6f1ea;
+    }
+    tr:last-child td { border-bottom: 0; }
+    td strong { color: var(--ink); }
+
+    .steps {
+      margin-top: 38px;
+      display: grid;
+      gap: 0;
+      border-top: 1px solid var(--line);
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr);
+      gap: 10px;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: start;
+    }
+    .step-n {
+      font-family: "Audiowide", sans-serif;
+      font-size: 30px;
+      color: var(--wine);
+      line-height: 1;
+      padding-top: 4px;
+      letter-spacing: .02em;
+    }
+    .step h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .step p { margin: 0; font-size: 16px; color: #4f4a46; line-height: 1.75; max-width: 780px; }
+
+    .callout {
+      margin-top: 30px;
+      padding: 24px 26px;
+      border-left: 3px solid var(--gold);
+      background: rgba(200,164,106,.08);
+      border-radius: 0 10px 10px 0;
+      color: #4a4540;
+      font-size: 15px;
+      line-height: 1.8;
+    }
+    .callout strong { color: var(--ink); }
+    .section-dark .callout {
+      background: rgba(200,164,106,.08);
+      color: rgba(243,238,231,.78);
+    }
+    .section-dark .callout strong { color: #f3eee7; }
+
+    .figure-wide { margin: 38px 0 0; }
+    .figure-wide img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .figure-wide figcaption {
+      margin-top: 14px;
+      font-size: 13px;
+      color: #6a6560;
+      line-height: 1.7;
+      max-width: 860px;
+    }
+    .figure-wide figcaption strong { color: var(--ink); }
+    .section-dark .figure-wide img { border-color: rgba(255,255,255,.10); box-shadow: 0 20px 60px rgba(0,0,0,.28); }
+    .section-dark .figure-wide figcaption { color: rgba(243,238,231,.62); }
+    .section-dark .figure-wide figcaption strong { color: #f3eee7; }
+
+    .footer {
+      padding: 56px 28px 40px;
+      background: #141211;
+      color: rgba(246,241,234,.72);
+      position: relative;
+      z-index: 1;
+    }
+    .footer-inner {
+      width: min(var(--max), 100%);
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 28px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(246,241,234,.10);
+    }
+    .footer-brand {
+      font-family: "Audiowide", sans-serif;
+      font-size: 28px;
+      letter-spacing: .04em;
+      color: #f6f1ea;
+      margin: 0 0 8px;
+      line-height: 1.15;
+      text-transform: uppercase;
+    }
+    .footer-tag {
+      margin: 0;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 18px;
+      color: rgba(246,241,234,.58);
+      font-style: italic;
+    }
+    .footer-meta {
+      text-align: right;
+      font-size: 13px;
+      line-height: 1.9;
+      color: rgba(246,241,234,.52);
+    }
+    .footer-meta strong { color: rgba(246,241,234,.82); font-weight: 500; }
+    .footer-bottom {
+      width: min(var(--max), 100%);
+      margin: 22px auto 0;
+      font-size: 12px;
+      color: rgba(246,241,234,.35);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 700px) { .footer-meta { text-align: left; } }
+
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+  </style>
+</head>
+<body>
+
+  <nav class="nav" id="nav">
+    <a class="nav-brand" href="#top">Cappella Proxy</a>
+    <div class="nav-links">
+      <a href="#purpose">Purpose</a>
+      <a href="#workflow">Using it</a>
+      <a href="#interface">Interface</a>
+      <a href="#output">Output file</a>
+      <a href="#important">Important</a>
+      <a href="https://sircorpcloud.github.io/cappella-proxy-guide-fr/" hreflang="fr">FR</a>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="hero-bg" aria-hidden="true">
+      <img src="images/01_main.png" alt="" fetchpriority="high" decoding="async">
+    </div>
+    <div class="hero-rings" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="eyebrow">User Guide — English (US)</div>
+      <h1>Cappella<span class="line2">Proxy 25fps</span></h1>
+      <p class="hero-sub">Create a <strong>PJPEG work file at 25&nbsp;fps</strong> specifically for <strong>Cappella</strong>. The original duration is preserved, but the new file necessarily runs at 25&nbsp;fps.</p>
+      <div class="hero-meta">
+        <span class="meta-pill"><span class="dot"></span>macOS</span>
+        <span class="meta-pill"><span class="dot"></span>PJPEG</span>
+        <span class="meta-pill"><span class="dot"></span>For Cappella (25 fps only)</span>
+      </div>
+      <a class="hero-cta" href="#purpose">
+        Read the guide
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="scroll-mark" aria-hidden="true"><span></span>Scroll</div>
+  </header>
+
+  <section class="section section-paper" id="purpose">
+    <div class="wrap two-col">
+      <div class="reveal">
+        <div class="section-label">01 — The purpose</div>
+        <h2>A work file <em>for Cappella</em>.</h2>
+        <p class="lead">Cappella only works at <strong>25 frames per second</strong>. This app exists solely to create the video file you use in it.</p>
+        <p class="lead">It takes a source video and produces a file that is <strong>exclusively PJPEG at 25&nbsp;fps</strong>. If the source is 23.97&nbsp;fps, 24&nbsp;fps, 25&nbsp;fps or 29.97&nbsp;fps, the <strong>original duration is preserved</strong> — but the new file necessarily runs at <strong>25&nbsp;fps</strong>.</p>
+        <p class="lead" style="margin-bottom:0;">That is the app’s only purpose: make this work file for Cappella, without changing the original source.</p>
+      </div>
+      <figure class="visual-card reveal">
+        <img src="images/01_main.png" alt="Main window of Cappella Proxy 25fps" loading="lazy" decoding="async">
+        <figcaption><strong>Figure 1 — Main window.</strong> Choose the source, the output folder and the timecode, then start creating the file.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section section-warm" id="workflow">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="section-label">02 — Using it</div>
+        <h2>How it works.</h2>
+        <p class="lead">Pick a video, check a few options, and run. The app creates the PJPEG 25&nbsp;fps file in the folder you chose.</p>
+      </div>
+
+      <div class="steps reveal">
+        <div class="step">
+          <div class="step-n">01</div>
+          <div>
+            <h3>Choose the source video</h3>
+            <p>Select the file to convert. The app reads its details (duration, frame rate, timecode, audio tracks) and suggests an output folder.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-n">02</div>
+          <div>
+            <h3>Choose the audio</h3>
+            <p>If the source has multiple audio tracks, you pick which track goes to the left (<strong>L</strong>) and which goes to the right (<strong>R</strong>). With one or two tracks, this is automatic.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-n">03</div>
+          <div>
+            <h3>Check the timecode and marks</h3>
+            <p>The timecode is carried over from the source when available. You can also turn the watermarks (WM1, WM2, WM3) on or off.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-n">04</div>
+          <div>
+            <h3>Click EXECUTE</h3>
+            <p>Click <strong>EXECUTE</strong>. The status shows progress. You can stop with <strong>CANCEL</strong> (or Esc). When it finishes, the path of the created file is displayed.</p>
+          </div>
+        </div>
+      </div>
+
+      <figure class="figure-wide reveal">
+        <img src="images/04_running.png" alt="File creation in progress" loading="lazy" decoding="async">
+        <figcaption><strong>Figure 2 — In progress.</strong> The app shows progress and lets you cancel cleanly.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section section-paper" id="interface">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="section-label">03 — Interface</div>
+        <h2>The useful controls.</h2>
+        <p class="lead">Everything is in a single window.</p>
+      </div>
+
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr>
+              <th>Control</th>
+              <th>What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Video source</strong></td>
+              <td>The original video to convert.</td>
+            </tr>
+            <tr>
+              <td><strong>Output directory</strong></td>
+              <td>The folder where the new file will be saved.</td>
+            </tr>
+            <tr>
+              <td><strong>Burn-in timecode</strong></td>
+              <td>The timecode shown on the picture. It is carried over from the source when possible. It is a reference only; it does not trim the video.</td>
+            </tr>
+            <tr>
+              <td><strong>Watermark (WM1 / WM2 / WM3)</strong></td>
+              <td>Optional visual marks on the picture.</td>
+            </tr>
+            <tr>
+              <td><strong>Execute / Cancel</strong></td>
+              <td>Starts creating the file. While it is running, lets you cancel.</td>
+            </tr>
+            <tr>
+              <td><strong>Status</strong></td>
+              <td>Shows the state (ready, running, done, error) and the path of the created file.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="two-col" style="margin-top: 42px;">
+        <figure class="visual-card reveal">
+          <img src="images/02_audio.png" alt="Audio track selection" loading="lazy" decoding="async">
+          <figcaption><strong>Figure 3 — Audio track selection.</strong> With multiple tracks, you choose the left (L) and right (R) tracks.</figcaption>
+        </figure>
+        <div class="reveal">
+          <h2 style="font-size: clamp(30px,4vw,48px); margin-bottom:18px;">Choosing the sound.</h2>
+          <p class="lead" style="font-size:17px;">Some sources have many audio tracks. The app lets you simply choose which tracks are used for the sound of the output file.</p>
+          <ul class="feature-list">
+            <li><span class="mark">L</span><span><strong>L</strong> = left track.</span></li>
+            <li><span class="mark">R</span><span><strong>R</strong> = right track.</span></li>
+            <li><span class="mark">✓</span><span>With 1 or 2 tracks, the choice is made automatically.</span></li>
+          </ul>
+          <div class="callout">
+            <strong>Important.</strong> The timecode shown on the picture is a visual reference. It does not change the start or the duration of the source file.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-dark" id="output">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="section-label">04 — The output file</div>
+        <h2>What the app produces.</h2>
+        <p class="lead">The result is a work file <strong>exclusively in PJPEG</strong>, made to be used in <strong>Cappella</strong>. Cappella only works at 25&nbsp;fps, so the file always comes out at <strong>25&nbsp;fps</strong>.</p>
+      </div>
+
+      <div class="spec-strip reveal" style="background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.10);">
+        <div class="spec" style="border-color: rgba(255,255,255,.10);">
+          <span class="spec-k">Format</span>
+          <div class="spec-v" style="color:#f3eee7;">PJPEG <small>MOV</small></div>
+        </div>
+        <div class="spec" style="border-color: rgba(255,255,255,.10);">
+          <span class="spec-k">Frame rate</span>
+          <div class="spec-v" style="color:#f3eee7;">25 fps <small>always</small></div>
+        </div>
+        <div class="spec" style="border-color: rgba(255,255,255,.10);">
+          <span class="spec-k">Duration</span>
+          <div class="spec-v" style="color:#f3eee7;">Preserved <small>same as source</small></div>
+        </div>
+        <div class="spec" style="border-color: rgba(255,255,255,.10); border-right:0;">
+          <span class="spec-k">Use</span>
+          <div class="spec-v" style="color:#f3eee7;">Cappella <small>work file</small></div>
+        </div>
+      </div>
+
+      <div class="callout reveal" style="margin-top: 34px;">
+        <strong>Simple example.</strong> If your source is 23.97&nbsp;fps, 24&nbsp;fps, 25&nbsp;fps or 29.97&nbsp;fps, the created file keeps the same duration, but it will be at <strong>25&nbsp;fps</strong>. That is what makes it usable in Cappella.
+      </div>
+
+      <div class="two-col" style="margin-top: 44px;">
+        <div class="reveal">
+          <h2 style="font-size: clamp(30px,4vw,48px); margin-bottom:18px;">Marks visible on the picture.</h2>
+          <p class="lead" style="font-size:17px;">The file displays a few useful details right on the image:</p>
+          <ul class="feature-list">
+            <li><span class="mark">T</span><span>The <strong>timecode</strong>.</span></li>
+            <li><span class="mark">F</span><span>The <strong>source frame rate</strong> (to keep the original info).</span></li>
+            <li><span class="mark">C</span><span>The <strong>CAP25</strong> label.</span></li>
+            <li><span class="mark">W</span><span>The <strong>watermarks</strong> if you turn them on.</span></li>
+          </ul>
+          <p class="lead" style="font-size:16px; margin-top:26px; color: rgba(243,238,231,.64);">The output file uses the source name with the suffix <strong style="color:#f3eee7;">_CAP25.mov</strong>.</p>
+        </div>
+        <figure class="visual-card reveal">
+          <img src="images/01_main.png" alt="Cappella Proxy 25fps interface" loading="lazy" decoding="async">
+          <figcaption><strong>Figure 4 — The app.</strong> One window, one purpose: create the PJPEG 25&nbsp;fps file for Cappella.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-paper" id="important">
+    <div class="wrap">
+      <div class="reveal">
+        <div class="section-label">05 — Important points</div>
+        <h2>Simple and safe.</h2>
+      </div>
+
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr>
+              <th>Point</th>
+              <th>What to know</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>The source is not modified</strong></td>
+              <td>The original file stays intact. The app creates a new file.</td>
+            </tr>
+            <tr>
+              <td><strong>Duration preserved</strong></td>
+              <td>The original duration is kept. Only the output file’s frame rate becomes 25&nbsp;fps.</td>
+            </tr>
+            <tr>
+              <td><strong>File already exists</strong></td>
+              <td>If a file with the same name already exists, the app asks whether to replace it or keep it.</td>
+            </tr>
+            <tr>
+              <td><strong>Canceling</strong></td>
+              <td>You can stop while the file is being created with <strong>Cancel</strong> or the Esc key.</td>
+            </tr>
+            <tr>
+              <td><strong>File name</strong></td>
+              <td>The created file is named <strong>source_name_CAP25.mov</strong>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="figure-wide reveal">
+        <img src="images/03_overwrite.png" alt="Confirmation before replacing an existing file" loading="lazy" decoding="async" style="max-width: 620px;">
+        <figcaption><strong>Figure 5 — Confirmation.</strong> The app asks before replacing an existing file.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <p class="footer-brand">Cappella Proxy 25fps</p>
+        <p class="footer-tag">A PJPEG 25 fps work file for Cappella.</p>
+      </div>
+      <div class="footer-meta">
+        <div><strong>Purpose</strong> — Work file for Cappella</div>
+        <div><strong>Output</strong> — PJPEG, 25 fps, duration preserved</div>
+        <div><strong>Platform</strong> — macOS</div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Alexandre Ronald Bideaud</span>
+      <span>Static document — available online, with no local dependency.</span>
+    </div>
+  </footer>
+
+  <script>
+    const nav = document.getElementById('nav');
+    const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
